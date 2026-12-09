@@ -17,7 +17,7 @@ class CreateRentalRequestRequest extends FormRequest
     {
         return [
             'unit_id' => ['required', 'integer', 'exists:units,id'],
-            'start_time' => ['required', 'date'],
+            'start_time' => ['required', 'date', 'after_or_equal:now'],
             'end_time' => ['required', 'date', 'after:start_time', function (string $attribute, mixed $value, \Closure $fail) {
                 $start = Carbon::parse($this->input('start_time'));
                 $end = Carbon::parse($value);
@@ -40,6 +40,16 @@ class CreateRentalRequestRequest extends FormRequest
             'phone' => $user?->phone ? Phone::normalize($user->phone) : null,
             'whatsapp' => $user?->whatsapp ? Phone::normalize($user->whatsapp) : null,
             'user_id' => $user?->id,
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'start_time.after_or_equal' => 'Waktu mulai tidak boleh di masa lalu.',
         ];
     }
 }

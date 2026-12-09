@@ -12,3 +12,4 @@ Artisan::command('inspire', function () {
 // sesi berjalan (unit "Terisi") begitu jam mulainya lewat — tanpa perlu
 // kasir menekan tombol apa pun.
 Schedule::command('bookings:promote')->everyMinute()->withoutOverlapping();
+Schedule::command('rentals:promote')->everyMinute()->withoutOverlapping();

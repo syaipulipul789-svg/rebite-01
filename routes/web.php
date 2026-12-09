@@ -8,6 +8,7 @@ use App\Http\Controllers\CustomerDisplayController;
 use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\CustomerRentalRequestController;
 use App\Http\Controllers\GoogleAuthenticationController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Owner\OwnerDashboardController;
 use App\Http\Controllers\Owner\ProductMasterController;
 use App\Http\Controllers\Owner\RatePackageController;
@@ -141,6 +142,13 @@ Route::prefix('m')->name('table.order.')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth'])->group(function () {
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+
+    Route::get('/pos/rental-requests/pending-count', [PosRentalRequestController::class, 'pendingCount'])
+        ->name('pos.rental-requests.pending-count');
+
     // Gatekeeper shift
     Route::get('/shift/start', [ShiftController::class, 'start'])->name('shift.start');
     Route::post('/shift/start', [ShiftController::class, 'store'])->name('shift.start.store');

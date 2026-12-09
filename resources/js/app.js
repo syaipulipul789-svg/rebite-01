@@ -8,6 +8,7 @@ import './customer-display';
 import './customer-booking';
 import './customer-order';
 import './table-order';
+import './notifications';
 
 /* Modul operasional kasir */
 import './unit-grid';
@@ -26,18 +27,28 @@ window.Alpine = Alpine;
 Alpine.data('cashierLayout', (config = {}) => ({
     sidebar: false,
     pendingBookings: config.initial ?? 0,
+    pendingRentalRequests: config.rentalInitial ?? 0,
 
     init() {
-        if (!config.url) return;
-
         this.pendingTimer = setInterval(async () => {
-            try {
-                const { data } = await window.axios.get(config.url);
-                this.pendingBookings = data.count;
-            } catch {
-                // Pertahankan angka terakhir jika koneksi terputus.
+            if (config.url) {
+                try {
+                    const { data } = await window.axios.get(config.url);
+                    this.pendingBookings = data.count;
+                } catch {
+                    // Pertahankan angka terakhir jika koneksi terputus.
+                }
             }
-        }, 10000);
+
+            if (config.rentalUrl) {
+                try {
+                    const { data } = await window.axios.get(config.rentalUrl);
+                    this.pendingRentalRequests = data.count;
+                } catch {
+                    // Pertahankan angka terakhir jika koneksi terputus.
+                }
+            }
+        }, 15000);
     },
 
     destroy() {

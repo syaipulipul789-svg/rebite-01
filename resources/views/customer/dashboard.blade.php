@@ -70,9 +70,60 @@
             rentals: {{ Js::from($rentals) }},
         })"
         x-on:customer-units-updated.window="updateUnits($event.detail)"
+        x-on:customer-rentals-updated.window="updateRentals($event.detail)"
     >
 
         @include('layouts.partials.flash')
+
+        <section
+            aria-label="Notifikasi"
+            x-data="customerNotifications({
+                url: @js(route('notifications.index')),
+                readUrl: @js(route('notifications.read', '__notification__')),
+                readAllUrl: @js(route('notifications.read-all')),
+            })"
+        >
+            <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-extrabold text-white">Notifikasi</h2>
+                    <p class="mt-1 text-sm text-slate-500">Pembaruan permintaan sewa Anda muncul otomatis di sini.</p>
+                </div>
+                <button
+                    type="button"
+                    x-show="unreadCount > 0"
+                    x-on:click="markAllAsRead()"
+                    class="text-xs font-semibold text-brand-300 hover:text-brand-200"
+                >Tandai semua dibaca</button>
+            </div>
+
+            <div class="card divide-y divide-white/5">
+                <template x-if="notifications.length === 0">
+                    <p class="px-5 py-8 text-center text-sm text-slate-500">Belum ada notifikasi.</p>
+                </template>
+                <template x-for="notification in notifications" :key="notification.id">
+                    <a
+                        href="#rentals"
+                        x-on:click.prevent="openNotification(notification)"
+                        class="flex items-start gap-3 px-5 py-4 transition hover:bg-white/5"
+                        x-bind:class="notification.is_read ? 'opacity-70' : 'bg-brand-500/5'"
+                    >
+                        <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" x-bind:class="notification.is_read ? 'bg-slate-700' : 'bg-brand-400'"></span>
+                        <span class="min-w-0 flex-1">
+                            <span class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-bold text-white" x-text="notification.title"></span>
+                                <span
+                                    x-cloak
+                                    x-show="!notification.is_read"
+                                    class="rounded-full bg-brand-500/15 px-2 py-0.5 text-[10px] font-bold text-brand-300"
+                                >Belum dibaca</span>
+                            </span>
+                            <span class="mt-1 block text-sm leading-relaxed text-slate-400" x-text="notification.message"></span>
+                            <span class="mt-1 block text-[11px] text-slate-600" x-text="notification.created_at"></span>
+                        </span>
+                    </a>
+                </template>
+            </div>
+        </section>
 
         {{-- ================= BOOKING SAYA ================= --}}
         <section aria-label="Status booking saya">

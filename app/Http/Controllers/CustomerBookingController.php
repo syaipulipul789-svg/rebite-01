@@ -31,7 +31,7 @@ class CustomerBookingController extends Controller
     public function index(Request $request): View
     {
         $units = Unit::query()
-            ->with(['runningSession', 'confirmedBookings'])
+            ->with(['runningSession', 'confirmedBookings', 'confirmedRentalRequests'])
             ->orderBy('type')
             ->orderBy('code')
             ->get();
@@ -49,8 +49,8 @@ class CustomerBookingController extends Controller
             'units' => $units,
             'stats' => [
                 'total' => $units->count(),
-                'ready' => $units->filter(fn (Unit $unit) => $unit->status === UnitStatus::READY && $unit->confirmedBookings->isEmpty())->count(),
-                'busy' => $units->filter(fn (Unit $unit) => $unit->status === UnitStatus::BUSY || ($unit->status === UnitStatus::READY && $unit->confirmedBookings->isNotEmpty()))->count(),
+                'ready' => $units->filter(fn (Unit $unit) => $unit->status === UnitStatus::READY && ! $unit->hasConfirmedReservation())->count(),
+                'busy' => $units->filter(fn (Unit $unit) => $unit->status === UnitStatus::BUSY || ($unit->status === UnitStatus::READY && $unit->hasConfirmedReservation()))->count(),
                 'maintenance' => $units->where('status', UnitStatus::MAINTENANCE)->count(),
             ],
             'bookingUnits' => CustomerAvailability::bookingUnits($units),
@@ -107,8 +107,9 @@ class CustomerBookingController extends Controller
         return response()->json([
             'server_timestamp' => now()->getTimestampMs(),
             'bookings' => $this->myBookings($request),
+            'rentals' => $this->myRentalRequests($request),
             'units' => CustomerAvailability::bookingUnits(Unit::query()
-                ->with(['runningSession', 'confirmedBookings'])
+                ->with(['runningSession', 'confirmedBookings', 'confirmedRentalRequests'])
                 ->orderBy('type')
                 ->orderBy('code')
                 ->get()),
@@ -129,6 +130,23 @@ class CustomerBookingController extends Controller
             ->limit(10)
             ->get()
             ->map(fn (Booking $booking) => CustomerAvailability::booking($booking))
+            ->all();
+    }
+
+    /**
+     * Permintaan sewa milik akun ini agar statusnya dapat diperbarui via polling.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function myRentalRequests(Request $request): array
+    {
+        return RentalRequest::query()
+            ->where('user_id', $request->user()->id)
+            ->with(['unit', 'package'])
+            ->latest('created_at')
+            ->limit(10)
+            ->get()
+            ->map(fn (RentalRequest $rental) => $rental->customerSnapshot())
             ->all();
     }
 }

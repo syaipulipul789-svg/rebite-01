@@ -42,8 +42,11 @@ final class RentalService
         ?RatePackage $package,
         int $openPlayMinutes,
         bool $isFreePlay,
+        ?int $plannedMinutesOverride = null,
+        ?float $rentalFeeOverride = null,
+        ?string $packageNameOverride = null,
     ): RentalSession {
-        return DB::transaction(function () use ($unit, $cashier, $package, $openPlayMinutes, $isFreePlay) {
+        return DB::transaction(function () use ($unit, $cashier, $package, $openPlayMinutes, $isFreePlay, $plannedMinutesOverride, $rentalFeeOverride, $packageNameOverride) {
             $lockedUnit = Unit::query()->lockForUpdate()->findOrFail($unit->id);
 
             if ($lockedUnit->status !== UnitStatus::READY) {
@@ -60,13 +63,13 @@ final class RentalService
 
             $shift = $this->resolveOpenShift($cashier);
 
-            $plannedMinutes = $isFreePlay
+            $plannedMinutes = $plannedMinutesOverride ?? ($isFreePlay
                 ? max(0, $openPlayMinutes)
-                : (int) ($package?->duration_minutes ?? 0);
+                : (int) ($package?->duration_minutes ?? 0));
 
-            $rentalFee = $isFreePlay
+            $rentalFee = $rentalFeeOverride ?? ($isFreePlay
                 ? $this->pricing->durationFee((float) $lockedUnit->hourly_rate, $plannedMinutes)
-                : (float) ($package?->price ?? 0);
+                : (float) ($package?->price ?? 0));
 
             if ($plannedMinutes <= 0) {
                 throw ValidationException::withMessages([
@@ -82,7 +85,7 @@ final class RentalService
                 'planned_minutes' => $plannedMinutes,
                 'duration_minutes' => 0,
                 'is_free_play' => $isFreePlay,
-                'package_name' => $isFreePlay ? 'Open Play' : ($package?->name ?? 'Paket Jam'),
+                'package_name' => $packageNameOverride ?? ($isFreePlay ? 'Open Play' : ($package?->name ?? 'Paket Jam')),
                 'rental_fee' => Money::round($rentalFee),
                 'status' => RentalSessionStatus::RUNNING,
             ]);

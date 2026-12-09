@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BookingStatus;
+use App\Enums\RentalRequestStatus;
 use App\Enums\UnitStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -67,6 +68,43 @@ class Unit extends Model
     public function rentalRequests(): HasMany
     {
         return $this->hasMany(RentalRequest::class);
+    }
+
+    /**
+     * Permintaan sewa yang sudah disetujui kasir dan mengunci slot unit ini,
+     * diurutkan berdasarkan jam mulai. Dipakai untuk menampilkan unit sebagai
+     * "Dipesan / Terisi" kepada pelanggan lain.
+     */
+    public function confirmedRentalRequests(): HasMany
+    {
+        return $this->rentalRequests()
+            ->where('status', RentalRequestStatus::CONFIRMED)
+            ->where('end_time', '>', now())
+            ->orderBy('start_time');
+    }
+
+    /**
+     * Unit sedang memegang reservasi (booking online atau permintaan sewa)
+     * untuk suatu slot waktu, sehingga pelanggan lain melihatnya terisi.
+     */
+    public function hasConfirmedReservation(): bool
+    {
+        $this->loadMissing(['confirmedBookings', 'confirmedRentalRequests']);
+
+        return $this->confirmedBookings->isNotEmpty() || $this->confirmedRentalRequests->isNotEmpty();
+    }
+
+    /**
+     * Reservasi terdekat dari booking maupun permintaan sewa terkonfirmasi.
+     */
+    public function nextReservation(): Booking|RentalRequest|null
+    {
+        $this->loadMissing(['confirmedBookings', 'confirmedRentalRequests']);
+
+        return $this->confirmedBookings
+            ->concat($this->confirmedRentalRequests)
+            ->sortBy(fn (Booking|RentalRequest $reservation) => $reservation->start_time)
+            ->first();
     }
 
     public function scopeReady(Builder $query): Builder

@@ -170,7 +170,7 @@
             @else
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     @foreach ($units as $unit)
-                        @php($reservation = $unit->confirmedBookings->first())
+                        @php($reservation = $unit->nextReservation())
                         @php($indicator = ($unit->status === UnitStatus::READY && $reservation !== null ? UnitStatus::BUSY : $unit->status)->indicator())
                         @php($session = $unit->runningSession)
 

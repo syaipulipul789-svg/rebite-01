@@ -27,6 +27,8 @@
 
         <span class="hidden h-8 w-px bg-white/5 sm:block"></span>
 
+        @include('layouts.partials.notifications-bell')
+
         <x-badge :variant="auth()->user()->role->isOwner() ? 'violet' : 'cyan'" dot>
             {{ auth()->user()->role->label() }}
         </x-badge>

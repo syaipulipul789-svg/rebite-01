@@ -10,6 +10,7 @@ use App\Support\AvailabilityConflict;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use InvalidArgumentException;
 
 class CustomerRentalRequestController extends Controller
 {

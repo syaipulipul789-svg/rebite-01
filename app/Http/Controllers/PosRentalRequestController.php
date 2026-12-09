@@ -6,7 +6,7 @@ use App\Enums\RentalRequestStatus;
 use App\Http\Requests\CompleteRentalRequestRequest;
 use App\Models\RentalRequest;
 use App\Services\RentalRequestService;
-use App\Support\AvailabilityConflict;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,6 +29,17 @@ class PosRentalRequestController extends Controller
         return view('pos.rental-requests.index', [
             'rentalRequests' => $rentalRequests,
             'pendingCount' => $pendingCount,
+        ]);
+    }
+
+    public function pendingCount(Request $request): JsonResponse
+    {
+        abort_unless($request->user()?->isStaff(), 403);
+
+        return response()->json([
+            'count' => RentalRequest::query()
+                ->where('status', RentalRequestStatus::PENDING)
+                ->count(),
         ]);
     }
 
@@ -65,7 +76,7 @@ class PosRentalRequestController extends Controller
     {
         try {
             $rentalRequest = $action();
-        } catch (AvailabilityConflict|InvalidArgumentException $e) {
+        } catch (InvalidArgumentException|\RuntimeException $e) {
             return back()->with('error', $e->getMessage());
         }
 

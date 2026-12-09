@@ -58,6 +58,10 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
+        updateRentals(rentals) {
+            this.rentals = rentals;
+        },
+
         unitDescription(unitId) {
             const unit = this.unitCard(unitId);
             if (!unit) return '';
@@ -305,6 +309,7 @@ document.addEventListener('alpine:init', () => {
                 const { data } = await window.axios.get(this.url);
 
                 this.bookings = data.bookings;
+                window.dispatchEvent(new CustomEvent('customer-rentals-updated', { detail: data.rentals }));
                 window.dispatchEvent(new CustomEvent('customer-units-updated', { detail: data.units }));
                 this.lastSync = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID', {
                     hour: '2-digit',

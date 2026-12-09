@@ -48,7 +48,7 @@
                         </thead>
                         <tbody>
                             @forelse ($rentalRequests as $req)
-                                <tr>
+                                <tr id="rental-request-{{ $req->id }}">
                                     <td class="tabular text-xs font-bold text-brand-300">{{ $req->rentalRequestCode() }}</td>
 
                                     <td class="text-xs">
@@ -99,8 +99,13 @@
                                             </div>
                                         @elseif ($req->isConfirmed())
                                             <div class="inline-flex items-center justify-end gap-1.5">
-                                                <form method="POST" action="{{ route('pos.rental-requests.complete', $req) }}">
+                                                <form method="POST" action="{{ route('pos.rental-requests.complete', $req) }}" class="inline-flex items-center gap-1">
                                                     @csrf
+                                                    <select name="payment_method" class="input !w-auto !px-2 !py-1 text-xs" aria-label="Metode pembayaran">
+                                                        @foreach ($paymentMethodOptions as $value => $label)
+                                                            <option value="{{ $value }}" @selected($value === 'CASH')>{{ $label }}</option>
+                                                        @endforeach
+                                                    </select>
                                                     <button type="submit" class="btn-success btn-sm">Selesaikan</button>
                                                 </form>
                                                 <form method="POST" action="{{ route('pos.rental-requests.cancel', $req) }}" onsubmit="return confirm('Batalkan permintaan sewa ini?');">

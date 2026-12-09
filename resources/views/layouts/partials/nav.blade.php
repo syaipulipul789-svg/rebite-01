@@ -6,6 +6,7 @@
             ['route' => 'owner.dashboard', 'label' => 'Dashboard Analitik', 'icon' => 'layout-dashboard', 'match' => 'owner.dashboard'],
             ['route' => 'owner.reports', 'label' => 'Laporan Keuangan', 'icon' => 'file-text', 'match' => 'owner.reports'],
             ['route' => 'owner.audit-log', 'label' => 'Audit Log Shift', 'icon' => 'history', 'match' => 'owner.audit-log'],
+            ['route' => 'pos.rental-requests.index', 'label' => 'Permintaan Sewa', 'icon' => 'clipboard-list', 'match' => 'pos.rental-requests'],
 
             ['header' => 'Data Master'],
 
@@ -54,6 +55,11 @@
             @if ($item['route'] === 'pos.bookings')
                 <span x-cloak x-show="pendingBookings > 0" class="ml-auto rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-extrabold text-amber-300 ring-1 ring-inset ring-amber-500/30" x-bind:aria-label="`${pendingBookings} booking menunggu persetujuan`" aria-label="{{ $pendingNavBookingsCount }} booking menunggu persetujuan" x-text="pendingBookings">
                     {{ $pendingNavBookingsCount }}
+                </span>
+            @endif
+            @if ($item['route'] === 'pos.rental-requests.index')
+                <span x-cloak x-show="pendingRentalRequests > 0" class="ml-auto rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-extrabold text-amber-300 ring-1 ring-inset ring-amber-500/30" x-bind:aria-label="`${pendingRentalRequests} permintaan sewa menunggu persetujuan`" aria-label="{{ $pendingNavRentalRequestsCount }} permintaan sewa menunggu persetujuan" x-text="pendingRentalRequests">
+                    {{ $pendingNavRentalRequestsCount }}
                 </span>
             @endif
         </a>

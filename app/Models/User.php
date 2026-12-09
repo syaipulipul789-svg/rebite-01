@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ShiftStatus;
 use App\Enums\UserRole;
 use App\Support\Phone;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -94,6 +95,16 @@ class User extends Authenticatable
     public function isStaff(): bool
     {
         return $this->role->isStaff();
+    }
+
+    /**
+     * Akun staff yang masih aktif — penerima notifikasi permintaan sewa baru.
+     */
+    public function scopeStaff(Builder $query): Builder
+    {
+        return $query
+            ->whereIn('role', [UserRole::OWNER->value, UserRole::KASIR->value])
+            ->where('is_active', true);
     }
 
     /**

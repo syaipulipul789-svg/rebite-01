@@ -7,10 +7,10 @@ use App\Models\Booking;
 use App\Models\Unit;
 
 /**
- * Bentuk data unit dan booking yang dilihat pelanggan.
+ * Bentuk data unit, booking, dan permintaan sewa yang dilihat pelanggan.
  *
  * Dipakai bersama oleh landing page publik dan dashboard pelanggan supaya
- * kartu unit serta kartu status booking tampil identik di kedua tempat.
+ * kartu unit serta kartu status reservasi tampil identik di kedua tempat.
  */
 final class CustomerAvailability
 {
@@ -24,7 +24,7 @@ final class CustomerAvailability
     public static function bookingUnit(Unit $unit): array
     {
         $session = $unit->runningSession;
-        $reservation = $unit->confirmedBookings->first();
+        $reservation = $unit->nextReservation();
 
         return [
             'id' => $unit->id,

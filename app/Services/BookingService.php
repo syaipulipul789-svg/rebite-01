@@ -4,9 +4,11 @@ namespace App\Services;
 
 use App\Enums\BookingStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\RentalRequestStatus;
 use App\Enums\ShiftStatus;
 use App\Enums\UnitStatus;
 use App\Models\Booking;
+use App\Models\RentalRequest;
 use App\Models\RentalSession;
 use App\Models\Shift;
 use App\Models\Unit;
@@ -324,6 +326,23 @@ final class BookingService
         if ($overlap) {
             throw ValidationException::withMessages([
                 'start_time' => 'Jadwal bentrok dengan booking lain yang sedang memakai unit ini di jam tersebut.',
+            ]);
+        }
+
+        $rentalRequestOverlap = RentalRequest::query()
+            ->where('unit_id', $unit->id)
+            ->whereIn('status', [
+                RentalRequestStatus::PENDING,
+                RentalRequestStatus::CONFIRMED,
+            ])
+            ->where('end_time', '>', now())
+            ->where('start_time', '<', $end)
+            ->where('end_time', '>', $start)
+            ->exists();
+
+        if ($rentalRequestOverlap) {
+            throw ValidationException::withMessages([
+                'start_time' => 'Jadwal bentrok dengan permintaan sewa yang sedang memakai unit ini di jam tersebut.',
             ]);
         }
     }

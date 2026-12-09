@@ -186,7 +186,7 @@ class RentalRequestFlowTest extends TestCase
         $request = RentalRequest::query()->firstOrFail();
 
         $this->actingAs($cashier)->from(route('pos.rental-requests.index'))
-            ->post(route('pos.rental-requests.complete', $request))
+            ->post(route('pos.rental-requests.complete', $request), ['payment_method' => 'CASH'])
             ->assertRedirect(route('pos.rental-requests.index'))
             ->assertSessionHas('error');
 
